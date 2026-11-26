@@ -117,26 +117,16 @@
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<script src="config.js"></script>
 <div id="modal"></div>
 
 <script>
-/* ================= 선생님 설정 (여기만 고치면 됩니다) ================= */
-// Firebase 콘솔 > 프로젝트 설정 > 내 앱 에서 복사한 값을 붙여 넣으세요.
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCf4WLdsWHY10_I0AGQtsRdxHNAOlBKQbM",
-  authDomain: "unification-class.firebaseapp.com",
-  projectId: "unification-class",
-  storageBucket: "unification-class.firebasestorage.app",
-  messagingSenderId: "970642369649",
-  appId: "1:970642369649:web:34ba5529110daa4d2abfd0"
-};
-// 선생님 구글 계정 이메일 (삭제 버튼을 보여 줄 때만 씀. 실제 권한은 Firebase 보안 규칙에서 막음)
-const TEACHER_EMAIL = "kce13231323@gmail.com";
-// 반 목록. 'c1' 같은 저장용 이름은 영문+숫자로 두세요.
-const CLASSES = [
-  {id:'c1', name:'1반'}, {id:'c2', name:'2반'}, {id:'c3', name:'3반'}, {id:'c4', name:'4반'}
-];
-/* ==================================================================== */
+/* 설정은 config.js 파일에서 불러옵니다 (Firebase 값, 선생님 이메일, 반 목록) */
+const CFG = window.APP_CONFIG || {};
+const FIREBASE_CONFIG = CFG.firebase || {};
+const TEACHER_EMAIL = CFG.teacherEmail || "";
+const CLASSES = (CFG.classes && CFG.classes.length) ? CFG.classes :
+  [{id:'c1', name:'1반'}, {id:'c2', name:'2반'}, {id:'c3', name:'3반'}];
 
 /* ===== 공유 저장소 연결 ===== */
 let Share = null, shareState = 'off';   // off | loading | ready | error
@@ -275,7 +265,7 @@ function renderStart(){
   </div>
   ${shareOn ? `<div class="card">
     <h2>우리 반</h2>
-    <div class="grid g4">${CLASSES.map(c=>`<button class="team-btn ${pickedRoom===c.id?'on':''}" onclick="pickRoom('${c.id}')">${esc(c.name)}</button>`).join('')}</div>
+    <div class="grid" style="grid-template-columns:repeat(${CLASSES.length},1fr)">${CLASSES.map(c=>`<button class="team-btn ${pickedRoom===c.id?'on':''}" onclick="pickRoom('${c.id}')">${esc(c.name)}</button>`).join('')}</div>
   </div>` : ''}
   <div class="grid g2">
     <button class="ghost big" onclick="showRules()">규칙 보기</button>
@@ -573,6 +563,7 @@ function thinkCard(){
   return `<div class="card" id="think">
     <h3>생각 정리</h3>
     ${canPost ? '<p class="muted">짝과 의논해서 쓰고 올리면, 우리 반 친구들과 함께 볼 수 있습니다. <b>이름(내 이름, 친구 이름)은 쓰지 마세요.</b></p>' : '<p class="muted">짝과 의논해 활동지에 적어 보세요.</p>'}
+    ${canPost ? `<p class="fill"><b class="jua" style="font-size:1.15rem">우리 팀 닉네임</b> <input id="nick" maxlength="12" placeholder="예) 평화지킴이" class="blank" style="width:10em" autocomplete="off"> <span class="muted" style="font-size:.9rem">실제 이름은 쓰지 마세요</span></p>` : ''}
     <div class="q">1. ${Q[1]}</div>
     ${canPost ? `<textarea id="a1" maxlength="200" rows="2" placeholder="이유를 써 보세요"></textarea>` : ''}
     <div class="q">2. ${Q[2]}</div>
@@ -587,9 +578,11 @@ function thinkCard(){
 async function postResult(){
   const v = id => ($('#'+id).value || '').trim();
   const msg = $('#postMsg');
+  if (!v('nick')) { msg.textContent = '우리 팀 닉네임을 써 주세요.'; $('#nick').focus(); return; }
   if (!v('a1') || !v('a4')) { msg.textContent = '1번과 4번은 꼭 써 주세요.'; return; }
   const p = projection();
   const data = {
+    nick: v('nick').slice(0, 12),
     uniYear: S.unified ? S.uniYear : 0, exchange: S.exchange,
     b10: S.budget, b20: p[p.length-1].b, happy: S.happy, stars: S.stars,
     a1: v('a1'), a2a: v('a2a'), a2b: v('a2b'), a2c: v('a2c'),
@@ -644,7 +637,7 @@ function postCard(p, i, teacher){
   const head = p.uniYear ? `<span class="chip uni">${esc(p.uniYear)}년째 통일 선언</span>` : `<span class="chip div">통일 선언 안 함</span>`;
   const blank = t => `<b class="ans">${esc(t) || '&nbsp;&nbsp;&nbsp;&nbsp;'}</b>`;
   return `<div class="post">
-    <div class="post-top"><span class="jua">#${i+1}</span> ${head}
+    <div class="post-top"><span class="jua" style="font-size:1.2rem">${p.nick ? esc(p.nick) : '#'+(i+1)}</span> ${head}
       <span class="muted" style="font-size:.9rem">10년째 ${esc(p.b10)} · 20년째 ${esc(p.b20)} · ⭐${esc(p.stars)}</span>
       ${teacher ? `<button class="del" onclick="askDelete('${esc(p.id)}')">삭제</button>` : ''}</div>
     <p><span class="qn">1</span>${esc(p.a1)}</p>
@@ -663,7 +656,7 @@ function renderBoard(){
     <div class="spacer"></div>
     <button class="ghost" onclick="leaveBoard()">돌아가기</button>
   </div>
-  <div class="grid g4" style="margin-bottom:14px">${CLASSES.map(c=>`<button class="team-btn ${boardRoom===c.id?'on':''}" style="padding:10px 0;font-size:1.1rem" onclick="openBoard('${c.id}')">${esc(c.name)}</button>`).join('')}</div>
+  <div class="grid" style="grid-template-columns:repeat(${CLASSES.length},1fr);margin-bottom:14px">${CLASSES.map(c=>`<button class="team-btn ${boardRoom===c.id?'on':''}" style="padding:10px 0;font-size:1.1rem" onclick="openBoard('${c.id}')">${esc(c.name)}</button>`).join('')}</div>
   ${boardErr ? '<div class="card"><p>결과를 불러오지 못했습니다. 인터넷 연결이나 Firebase 설정을 확인해 주세요.</p></div>' : ''}
   <div class="card">
     <h3>통일 선언 시기와 20년째 예산</h3>
