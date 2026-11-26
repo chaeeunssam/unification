@@ -123,12 +123,12 @@
 /* ================= 선생님 설정 (여기만 고치면 됩니다) ================= */
 // Firebase 콘솔 > 프로젝트 설정 > 내 앱 에서 복사한 값을 붙여 넣으세요.
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyCf4WLdsWHY10_I0AGQtsRdxHNAOlBKQbM",
+  authDomain: "unification-class.firebaseapp.com",
+  projectId: "unification-class",
+  storageBucket: "unification-class.firebasestorage.app",
+  messagingSenderId: "970642369649",
+  appId: "1:970642369649:web:34ba5529110daa4d2abfd0"
 };
 // 선생님 구글 계정 이메일 (삭제 버튼을 보여 줄 때만 씀. 실제 권한은 Firebase 보안 규칙에서 막음)
 const TEACHER_EMAIL = "";
@@ -140,31 +140,36 @@ const CLASSES = [
 
 /* ===== 공유 저장소 연결 ===== */
 let Share = null, shareState = 'off';   // off | loading | ready | error
-let authUser = null;
+let authUser = null, shareErr = '';
 async function initShare(){
   if (window.SHARE_OVERRIDE) { Share = window.SHARE_OVERRIDE; shareState = 'ready'; return; }
   if (!FIREBASE_CONFIG.apiKey) { shareState = 'off'; return; }
   shareState = 'loading';
   try {
     const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
-    const [fa, fs, au] = await Promise.all([
-      import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-auth.js')]);
+    const [fa, fs] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js')]);
     const fapp = fa.initializeApp(FIREBASE_CONFIG);
-    const db = fs.getFirestore(fapp), auth = au.getAuth(fapp);
-    au.onAuthStateChanged(auth, u => { authUser = u; if (window.onAuthChange) onAuthChange(); });
+    const db = fs.getFirestore(fapp);
     const col = room => fs.collection(db, 'rooms', room, 'posts');
+    // 교사 로그인은 따로 연결: 실패해도 올리기·보기는 작동
+    let au = null, auth = null;
+    try {
+      au = await import(base + 'firebase-auth.js');
+      auth = au.getAuth(fapp);
+      au.onAuthStateChanged(auth, u => { authUser = u; if (window.onAuthChange) onAuthChange(); });
+    } catch (e) { console.warn('교사 로그인 연결 실패', e); au = null; }
     Share = {
       post: (room, data) => fs.addDoc(col(room), { ...data, createdAt: fs.serverTimestamp() }),
       subscribe: (room, cb, onErr) => fs.onSnapshot(fs.query(col(room), fs.orderBy('createdAt', 'asc')),
         snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))), onErr),
       remove: (room, id) => fs.deleteDoc(fs.doc(db, 'rooms', room, 'posts', id)),
-      login: () => au.signInWithPopup(auth, new au.GoogleAuthProvider()),
-      logout: () => au.signOut(auth),
+      login: () => au ? au.signInWithPopup(auth, new au.GoogleAuthProvider()) : Promise.reject(new Error('no auth')),
+      logout: () => au ? au.signOut(auth) : Promise.resolve(),
       isTeacher: () => !!(authUser && authUser.email && TEACHER_EMAIL &&
         authUser.email.toLowerCase() === TEACHER_EMAIL.toLowerCase())
     };
     shareState = 'ready';
-  } catch (e) { console.error(e); shareState = 'error'; }
+  } catch (e) { console.error(e); shareErr = String(e && (e.code || e.message) || e); shareState = 'error'; }
 }
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roomName = id => (CLASSES.find(c => c.id === id) || {name: id}).name;
@@ -278,7 +283,8 @@ function renderStart(){
   </div>
   ${shareOn ? `<div class="center mt"><button class="linkbtn" onclick="openBoard(pickedRoom||'${CLASSES[0].id}')">모두의 회의실 보기</button></div>` : ''}
   ${shareState==='loading' ? '<p class="center muted mt">공유 기능 연결 중…</p>' : ''}
-  ${shareState==='error' ? '<p class="center muted mt">공유 기능에 연결하지 못했습니다. 게임은 그대로 할 수 있습니다.</p>' : ''}`;
+  ${shareState==='off' ? '<p class="center muted mt" style="font-size:.85rem">공유 기능 꺼짐 (Firebase 설정값 없음)</p>' : ''}
+  ${shareState==='error' ? `<p class="center muted mt">공유 기능에 연결하지 못했습니다. 게임은 그대로 할 수 있습니다.<br><small>${location.protocol==='file:'?'파일을 바로 연 상태입니다. GitHub Pages 주소로 접속해야 연결됩니다.':'오류: '+esc(shareErr)}</small></p>` : ''}`;
 }
 function pickRoom(id){ pickedRoom = id; renderStart(); }
 function startGame(){ S = newState(); S.room = pickedRoom; showRules(true); }
@@ -694,6 +700,7 @@ async function clearRoom(){
 /* 화면 전환 시 맨 위로 */
 ['renderDecision','renderSettle'].forEach(n=>{const f=window[n];window[n]=function(){f.apply(this,arguments);window.scrollTo(0,0);};});
 const _ne=nextYear; window.nextYear=function(){_ne();window.scrollTo(0,0);};
+if (FIREBASE_CONFIG.apiKey) shareState = 'loading';
 renderStart();
 initShare().then(() => { if (!S) renderStart(); });
 </script>
