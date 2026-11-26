@@ -13,7 +13,7 @@ window.APP_CONFIG = {
   },
 
   // 선생님 구글 계정 이메일 — 따옴표 안에 적으세요 (Firebase 보안 규칙의 이메일과 같아야 함)
-  teacherEmail: "",
+  teacherEmail: "kce13231323@gmail.com",
 
   // 반 목록 — id는 c + 숫자로 두고, name만 바꾸세요
   classes: [
