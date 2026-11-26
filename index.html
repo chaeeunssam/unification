@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>통일 예산 회의</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#ffffff; --ink:#2b2b2b; --muted:#6b6b6b; --line:#e3ddd1;
+    --div:#d9534f; --div-soft:#fbe9e8; --uni:#2a8c82; --uni-soft:#e2f3f1;
+    --ex:#d99a2b; --ex-soft:#fbf1df; --blue:#3a6ea5; --blue-soft:#e6eef7;
+    --happy:#8a5bb8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:17px;line-height:1.55}
+  h1,h2,h3,.jua,button,.stat b,.chip{font-family:"Jua",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 16px 40px}
+  .card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 2px 0 var(--line);margin-bottom:16px}
+  h1{font-size:2.3rem;margin:0 0 4px}
+  h2{font-size:1.6rem;margin:0 0 12px}
+  h3{font-size:1.25rem;margin:0 0 8px}
+  p{margin:0 0 10px}
+  .muted{color:var(--muted)}
+  button{border:0;border-radius:14px;padding:14px 18px;font-size:1.15rem;cursor:pointer;
+    background:var(--blue);color:#fff;transition:transform .08s, filter .15s}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.4;cursor:default}
+  button.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+  button.big{width:100%;padding:18px;font-size:1.3rem}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g5{grid-template-columns:repeat(5,1fr)}
+  @media (max-width:620px){.g3,.g4{grid-template-columns:repeat(2,1fr)}.g5{grid-template-columns:repeat(3,1fr)}}
+  .team-btn{background:#fff;color:var(--ink);border:2px solid var(--line);font-size:1.3rem;padding:18px 0}
+  .team-btn.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+  /* top bar */
+  .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .stat{background:#fff;border-radius:14px;padding:8px 14px;box-shadow:0 2px 0 var(--line);min-width:110px}
+  .stat small{display:block;color:var(--muted);font-size:.8rem}
+  .stat b{font-size:1.45rem}
+  .chip{display:inline-block;padding:6px 12px;border-radius:999px;font-size:1rem}
+  .chip.div{background:var(--div-soft);color:var(--div)}
+  .chip.uni{background:var(--uni-soft);color:var(--uni)}
+  .chip.ex{background:var(--ex-soft);color:#9a6a12}
+  .spacer{flex:1}
+  .linkbtn{background:none;color:var(--blue);padding:6px 8px;font-size:1rem}
+
+  /* progress */
+  .years{display:flex;gap:4px;margin-bottom:14px}
+  .years span{flex:1;height:10px;border-radius:5px;background:#ddd6c8}
+  .years span.d{background:var(--div)}
+  .years span.u{background:var(--uni)}
+  .years span.now{outline:3px solid var(--ink);outline-offset:1px}
+
+  /* event card */
+  .event{border-radius:18px;padding:22px;margin-bottom:14px;border:3px dashed var(--line);background:#fffdf8}
+  .event .tag{font-family:"Jua",sans-serif;color:var(--muted);margin-bottom:6px}
+  .event .txt{font-size:1.3rem;line-height:1.6}
+  .opt{background:#fff;color:var(--ink);border:2px solid var(--line);text-align:left;font-size:1.1rem;padding:16px}
+  .opt.right{background:var(--uni-soft);border-color:var(--uni)}
+  .opt.wrong{background:var(--div-soft);border-color:var(--div)}
+  .feedback{border-radius:14px;padding:14px 16px;margin-top:12px}
+  .feedback.ok{background:var(--uni-soft)}
+  .feedback.no{background:var(--div-soft)}
+
+  /* decisions */
+  .choice{background:#fff;color:var(--ink);border:3px solid var(--line);text-align:left;padding:18px;border-radius:18px}
+  .choice h3{margin-bottom:6px}
+  .choice .eff{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:.95rem;color:var(--muted);line-height:1.5}
+  .choice.keep{border-color:var(--div)} .choice.keep h3{color:var(--div)}
+  .choice.ex{border-color:var(--ex)} .choice.ex h3{color:#9a6a12}
+  .choice.uni{border-color:var(--uni)} .choice.uni h3{color:var(--uni)}
+
+  /* ledger */
+  table{width:100%;border-collapse:collapse;font-size:1rem}
+  td{padding:8px 6px;border-bottom:1px solid var(--line)}
+  td.n{text-align:right;font-family:"Jua",sans-serif;font-size:1.15rem;white-space:nowrap}
+  .neg{color:var(--div)} .pos{color:var(--uni)} .hap{color:var(--happy)}
+  .sum td{border-bottom:0;font-weight:700}
+
+  /* concept */
+  .concept{border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .concept.a{background:var(--div-soft)} .concept.b{background:var(--ex-soft)} .concept.c{background:var(--uni-soft)}
+  .concept b{font-family:"Jua",sans-serif;font-size:1.15rem}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal .card{max-width:620px;width:100%;max-height:90vh;overflow:auto;margin:0}
+
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin-top:6px}
+  .legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+  .q{padding:12px 14px;border-left:5px solid var(--blue);background:var(--blue-soft);border-radius:8px;margin-bottom:10px}
+  .center{text-align:center}
+  .mt{margin-top:14px}
+  textarea,input.line{width:100%;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:#fffdf8}
+  input.blank{width:7.5em;font:inherit;font-size:16px;border:0;border-bottom:2px solid var(--ink);padding:2px 4px;text-align:center;background:transparent}
+  input.line{display:inline-block;width:auto;min-width:0;flex:1}
+  .fill{display:flex;flex-wrap:wrap;align-items:center;gap:6px;line-height:2.2}
+  .fill input.line{margin:0}
+  textarea:focus,input:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
+  .posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .post{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 0 var(--line)}
+  .post p{margin:0 0 8px;font-size:1rem}
+  .post-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .qn{display:inline-block;width:1.5em;height:1.5em;line-height:1.5em;text-align:center;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-family:"Jua",sans-serif;margin-right:6px;font-size:.85rem}
+  .ans{color:var(--blue)}
+  .del{margin-left:auto;background:var(--div-soft);color:var(--div);padding:6px 12px;font-size:.95rem}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="modal"></div>
+
+<script>
+/* ================= 선생님 설정 (여기만 고치면 됩니다) ================= */
+// Firebase 콘솔 > 프로젝트 설정 > 내 앱 에서 복사한 값을 붙여 넣으세요.
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+// 선생님 구글 계정 이메일 (삭제 버튼을 보여 줄 때만 씀. 실제 권한은 Firebase 보안 규칙에서 막음)
+const TEACHER_EMAIL = "";
+// 반 목록. 'c1' 같은 저장용 이름은 영문+숫자로 두세요.
+const CLASSES = [
+  {id:'c1', name:'1반'}, {id:'c2', name:'2반'}, {id:'c3', name:'3반'}, {id:'c4', name:'4반'}
+];
+/* ==================================================================== */
+
+/* ===== 공유 저장소 연결 ===== */
+let Share = null, shareState = 'off';   // off | loading | ready | error
+let authUser = null;
+async function initShare(){
+  if (window.SHARE_OVERRIDE) { Share = window.SHARE_OVERRIDE; shareState = 'ready'; return; }
+  if (!FIREBASE_CONFIG.apiKey) { shareState = 'off'; return; }
+  shareState = 'loading';
+  try {
+    const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    const [fa, fs, au] = await Promise.all([
+      import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-auth.js')]);
+    const fapp = fa.initializeApp(FIREBASE_CONFIG);
+    const db = fs.getFirestore(fapp), auth = au.getAuth(fapp);
+    au.onAuthStateChanged(auth, u => { authUser = u; if (window.onAuthChange) onAuthChange(); });
+    const col = room => fs.collection(db, 'rooms', room, 'posts');
+    Share = {
+      post: (room, data) => fs.addDoc(col(room), { ...data, createdAt: fs.serverTimestamp() }),
+      subscribe: (room, cb, onErr) => fs.onSnapshot(fs.query(col(room), fs.orderBy('createdAt', 'asc')),
+        snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))), onErr),
+      remove: (room, id) => fs.deleteDoc(fs.doc(db, 'rooms', room, 'posts', id)),
+      login: () => au.signInWithPopup(auth, new au.GoogleAuthProvider()),
+      logout: () => au.signOut(auth),
+      isTeacher: () => !!(authUser && authUser.email && TEACHER_EMAIL &&
+        authUser.email.toLowerCase() === TEACHER_EMAIL.toLowerCase())
+    };
+    shareState = 'ready';
+  } catch (e) { console.error(e); shareState = 'error'; }
+}
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const roomName = id => (CLASSES.find(c => c.id === id) || {name: id}).name;
+
+/* ===== 사건 카드 (미래엔 도덕1 III-3 내용 기반) ===== */
+const PROBLEMS = ['평화 위협','인도주의와 보편적 가치 훼손','민족의 이질화 심화','경제적 손실 초래'];
+
+const DIV_EVENTS = [
+  {t:'휴전선 근처에서 군사 훈련이 이어지자 주민들이 "언제 전쟁이 날지 모른다"며 불안해한다.',
+   a:0, e:'군사적 대치 상황에서는 상대에 대한 불신과 전쟁에 대한 불안을 떨쳐 버리기 어렵다. → 평화 위협',
+   fx:{h:-3}, fxText:'전쟁에 대한 공포'},
+  {t:'2010년 연평도 포격처럼, 북한의 군사적 공격이 주민의 생명과 안전을 위협한 일이 있었다.',
+   a:0, e:'군사적 공격과 위협은 생명과 안전을 위협한다. → 평화 위협',
+   fx:{b:-3}, fxText:'안보 대응 비용'},
+  {t:'76세 이산가족 김○○ 씨의 소원은 죽기 전에 고향에 가서 어머니의 산소에 한번 가 보는 것이다.',
+   a:1, e:'이산가족은 오랜 세월 가족의 안부조차 모른 채 고통 속에 살아간다. → 인도주의 훼손',
+   fx:{h:-4}, fxText:'이산가족의 고통'},
+  {t:'실향민 할아버지는 명절마다 고향이 있는 북쪽을 바라보며 그리움을 달랜다.',
+   a:1, e:'실향민은 고향에 대한 그리움을 품고 살아간다. → 인도주의 훼손',
+   fx:{h:-3}, fxText:'실향민의 아픔'},
+  {t:'북한 주민은 내부 통신망으로만 인터넷에 접속할 수 있고, 검색이 막힌 단어도 있다.',
+   a:1, e:'자유와 인권 같은 보편적 가치가 보장되지 않는 모습이다. → 보편적 가치 훼손',
+   fx:{h:-3}, fxText:'자유와 인권 침해'},
+  {t:'백두산에 차로 가면 반나절이면 되는데, 지금은 배나 비행기로 다른 나라를 거쳐 1박 2일이 걸린다.',
+   a:1, e:'분단은 우리가 자유롭게 이동하고 여행할 자유를 제약한다. → 보편적 가치(자유) 훼손',
+   fx:{b:-2}, fxText:'돌아가는 여행 비용'},
+  {t:'북한에서 온 친구가 "베개빵 먹을래?"라고 물었는데, 무슨 뜻인지 알아듣지 못했다.',
+   a:2, e:'분단이 길어지면서 남북한의 언어가 서로 달라지고 있다. → 민족의 이질화',
+   fx:{h:-2}, fxText:'소통의 어려움'},
+  {t:'같은 역사와 전통을 가졌지만, 남북한의 문화·사고방식·생활 습관이 점점 달라지고 있다.',
+   a:2, e:'언어, 문화, 사고방식, 생활 습관이 달라지는 것이 이질화 현상이다. → 민족의 이질화',
+   fx:{h:-2}, fxText:'이질화 심화'},
+  {t:'분단 때문에 해마다 국방비와 외교비가 많이 들어 다른 곳에 쓸 돈이 줄어든다.',
+   a:3, e:'국방비, 외교비 같은 소모적인 분단 비용은 인적·물적 자원을 낭비하게 한다. → 경제적 손실',
+   fx:{b:-4}, fxText:'국방비·외교비 추가 지출'},
+  {t:'남북한이 서로 경쟁하고 대결하느라 많은 사람과 자원이 쓰이고 있다.',
+   a:3, e:'소모적 경쟁과 대결은 막대한 인적·물적 자원의 낭비로 이어진다. → 경제적 손실',
+   fx:{b:-3}, fxText:'자원 낭비'}
+];
+
+const UNI_EVENTS = [
+  {t:'남한과 북한의 화폐를 하나로 바꾸는 데 큰돈이 든다.', a:'cost',
+   e:'통일 과정에서 서로 다른 요소를 통합하는 데 드는 비용이다. → 통일비용', fx:{b:-3}, fxText:'화폐 통합'},
+  {t:'북한 지역에 공장 같은 생산 시설을 새로 짓는다.', a:'cost',
+   e:'남북 간 격차를 줄이기 위한 생산 시설 구축 비용이다. → 통일비용', fx:{b:-3}, fxText:'생산 시설 구축'},
+  {t:'통일 직후 일자리를 잃은 사람들을 지원한다.', a:'cost',
+   e:'실업 등 통일 초기 사회 문제를 처리하는 비용이다. → 통일비용', fx:{b:-3}, fxText:'실업 지원'},
+  {t:'남북 주민의 생활 수준 차이를 줄이기 위해 복지 지원을 늘린다.', a:'cost',
+   e:'통일 이후 남북 간 격차를 해소하는 데 부담하는 비용이다. → 통일비용', fx:{b:-2}, fxText:'격차 해소 지원'},
+  {t:'시장 규모가 커지면서 남북 사이의 교역이 늘어난다.', a:'benefit',
+   e:'통일로 얻게 되는 경제적 혜택이다. → 통일편익', fx:{b:+3}, fxText:'교역 증가'},
+  {t:'백두산과 금강산 관광 산업이 커진다.', a:'benefit',
+   e:'통일로 얻게 되는 경제적 혜택이다. → 통일편익', fx:{b:+3}, fxText:'관광 산업 확대'},
+  {t:'북한 주민의 인권 문제가 해결된다.', a:'benefit',
+   e:'돈으로 계산되지 않는 비경제적 혜택도 통일편익이다. → 통일편익', fx:{h:+4}, fxText:'인권 문제 해결'},
+  {t:'이산가족이 고향을 자유롭게 오가며 가족을 만난다.', a:'benefit',
+   e:'이산가족의 고통이 해소되는 것은 비경제적 혜택이다. → 통일편익', fx:{h:+4}, fxText:'이산가족 고통 해소'},
+  {t:'기차를 타고 대륙으로 여행하고, 그곳에서 일할 기회도 생긴다.', a:'benefit',
+   e:'삶의 공간이 대륙과 해양으로 넓어지고 더 많은 기회가 생긴다. → 통일편익', fx:{h:+3}, fxText:'삶의 공간 확대'},
+  {t:'전쟁 가능성이 줄어들어 국가 신용 등급이 오른다.', a:'benefit',
+   e:'불안정한 상황이 해소되어 국제적 위상이 높아진다. → 통일편익', fx:{b:+3}, fxText:'국가 신용 등급 상승'},
+  {t:'군사적 대치가 끝나 국방비를 줄일 수 있게 된다.', a:'benefit',
+   e:'분단 때문에 쓰던 비용을 다른 곳에 쓸 수 있게 된다. → 통일편익', fx:{b:+3}, fxText:'국방비 절감'}
+];
+
+/* ===== 규칙 수치 ===== */
+const R = {
+  years:10, startBudget:100, startHappy:50,
+  divCost:8,          // 분단 상태에서 매년 나가는 분단비용
+  exCost:3,           // 교류·협력 추가 비용
+  uniBase:40,         // 통일 선언 시 한꺼번에 드는 통일비용
+  exDiscount:6,       // 교류 1단계마다 줄어드는 통일비용
+  exMax:3,
+  earlyCost:6, earlyYears:2,  // 통일 직후 초기 통일비용
+  benefit:15          // 통일 이후 매년 생기는 통일편익
+};
+
+let S;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newState(){
+  return {year:0, budget:R.startBudget, happy:R.startHappy, stars:0, quizzes:0,
+    unified:false, uniYear:null, exchange:0,
+    hist:[{y:0,b:R.startBudget,h:R.startHappy,u:false}],
+    tot:{div:0, ex:0, uni:0, ben:0, ev:0},
+    divDeck:shuffle(DIV_EVENTS), uniDeck:shuffle(UNI_EVENTS),
+    ledger:[], ev:null, answered:false, picked:null};
+}
+const $ = s => document.querySelector(s);
+const app = () => $('#app');
+const clampH = v => Math.max(0, Math.min(100, v));
+const sign = n => (n>0?'+':'') + n;
+const uniCostNow = () => R.uniBase - R.exDiscount*Math.min(S.exchange,R.exMax);
+
+/* ===== 화면: 시작 ===== */
+let pickedRoom = null;
+function renderStart(){
+  const shareOn = shareState === 'ready';
+  app().innerHTML = `
+  <div class="card center">
+    <div class="muted jua">도덕 1 · 통일은 어떤 의미와 가치가 있을까?</div>
+    <h1>통일 예산 회의</h1>
+    <p class="muted">짝과 함께 <b>한반도 위원회</b>가 되어 10년 동안 나라 살림을 맡아 결정을 내려 보세요.</p>
+  </div>
+  ${shareOn ? `<div class="card">
+    <h2>우리 반</h2>
+    <div class="grid g4">${CLASSES.map(c=>`<button class="team-btn ${pickedRoom===c.id?'on':''}" onclick="pickRoom('${c.id}')">${esc(c.name)}</button>`).join('')}</div>
+  </div>` : ''}
+  <div class="grid g2">
+    <button class="ghost big" onclick="showRules()">규칙 보기</button>
+    <button class="big" onclick="startGame()" ${shareOn && !pickedRoom ? 'disabled' : ''}>회의 시작</button>
+  </div>
+  ${shareOn ? `<div class="center mt"><button class="linkbtn" onclick="openBoard(pickedRoom||'${CLASSES[0].id}')">모두의 회의실 보기</button></div>` : ''}
+  ${shareState==='loading' ? '<p class="center muted mt">공유 기능 연결 중…</p>' : ''}
+  ${shareState==='error' ? '<p class="center muted mt">공유 기능에 연결하지 못했습니다. 게임은 그대로 할 수 있습니다.</p>' : ''}`;
+}
+function pickRoom(id){ pickedRoom = id; renderStart(); }
+function startGame(){ S = newState(); S.room = pickedRoom; showRules(true); }
+
+/* ===== 모달: 규칙 / 핵심 개념 ===== */
+function closeModal(){$('#modal').innerHTML='';}
+function showRules(thenStart){
+  $('#modal').innerHTML = `
+  <div class="modal"><div class="card">
+    <h2>회의 규칙</h2>
+    <p>· 국가 예산 <b>${R.startBudget}</b>점, 행복 지수 <b>${R.startHappy}</b>점으로 시작합니다. 회의는 <b>10년(10라운드)</b> 동안 이어집니다.</p>
+    <p>· <b>국가 예산</b>은 돈으로 계산되는 <b>유형</b>의 비용과 편익, <b>행복 지수</b>는 돈으로 계산되지 않는 <b>무형</b>의 비용과 편익(이산가족의 고통, 전쟁에 대한 공포, 인권 등)을 나타냅니다.</p>
+    <p>· 해마다 <b>사건 카드</b>가 한 장 나옵니다. 분단 상태에서는 "분단의 어떤 문제점인가?", 통일 이후에는 "통일비용인가, 통일편익인가?"를 맞혀 보세요. 맞히면 ⭐을 받습니다.</p>
+    <p>· 분단 상태에서는 해마다 셋 중 하나를 결정합니다.</p>
+    <table>
+      <tr><td><span class="chip div">분단 유지</span></td><td>분단비용 −${R.divCost}, 행복 −3</td></tr>
+      <tr><td><span class="chip ex">교류·협력</span></td><td>분단비용 −${R.divCost}, 교류비용 −${R.exCost}, 행복 −1<br><span class="muted">교류 1단계마다 나중의 통일비용이 ${R.exDiscount}씩 줄어듭니다 (최대 ${R.exMax}단계).</span></td></tr>
+      <tr><td><span class="chip uni">통일 선언</span></td><td>그해 통일비용 −${R.uniBase}(교류 단계만큼 할인), 행복 +5<br><span class="muted">다음 해부터 통일편익 +${R.benefit}이 매년 생깁니다. 통일 직후 ${R.earlyYears}년은 초기 통일비용 −${R.earlyCost}도 함께 나갑니다.</span></td></tr>
+    </table>
+    <p>· <b>역할:</b> 한 명은 태블릿을 누르고 사건 카드를 읽고, 다른 한 명은 활동지에 기록합니다. <b>6년째에 역할을 바꿉니다.</b></p>
+    <p class="mt muted">통일 선언은 되돌릴 수 없습니다. 짝과 충분히 의논한 뒤 결정하세요.</p>
+    <button class="big mt" onclick="closeModal();${thenStart?'nextYear()':''}">${thenStart?'1년째 시작':'닫기'}</button>
+  </div></div>`;
+}
+function conceptHTML(){
+  return `
+    <div class="concept a"><b>분단비용</b><br>남북한의 분단 상태가 계속되면서 생기는 유무형의 비용<br><span class="muted">예) 국방비, 외교비, 이산가족의 고통, 전쟁에 대한 공포</span></div>
+    <div class="concept b"><b>통일비용</b><br>통일 과정과 통일 이후 남북한 간 격차를 해소하고 이질적인 요소를 통합하는 데 부담해야 할 비용<br><span class="muted">예) 화폐 통합 비용, 생산 시설 구축 비용, 실업 등 초기 사회 문제 처리 비용</span></div>
+    <div class="concept c"><b>통일편익</b><br>통일로 얻게 되는 경제적·비경제적 보상과 혜택의 총체. 통일 이후 영구적으로 발생<br><span class="muted">예) 교역 증가, 북한 주민의 인권 문제 해결, 관광 산업 확대</span></div>`;
+}
+function showConcepts(){
+  $('#modal').innerHTML = `<div class="modal"><div class="card"><h2>핵심 개념</h2>${conceptHTML()}
+    <h3 class="mt">분단의 문제점</h3><p>① 평화 위협 ② 인도주의와 보편적 가치 훼손 ③ 민족의 이질화 심화 ④ 경제적 손실 초래</p>
+    <button class="big mt" onclick="closeModal()">닫기</button></div></div>`;
+}
+
+/* ===== 공통 상단 ===== */
+function topBar(){
+  const st = S.unified ? `<span class="chip uni">${S.year===S.uniYear?'통일 선언':'통일 '+(S.year-S.uniYear)+'년차'}</span>`
+                       : `<span class="chip div">분단 상태</span>`;
+  const yrs = Array.from({length:R.years},(_,i)=>{
+    const y=i+1; let c='';
+    if(y<S.year || (y===S.year)){ c = (S.unified && y>=S.uniYear) ? 'u' : 'd'; }
+    return `<span class="${c} ${y===S.year?'now':''}"></span>`;}).join('');
+  return `
+  <div class="top">
+    <div class="stat"><small>회의</small><b>${S.year}년째</b> <span class="muted">/ ${R.years}</span></div>
+    <div class="stat"><small>국가 예산</small><b class="${S.budget<0?'neg':''}">${S.budget}</b></div>
+    <div class="stat"><small>행복 지수</small><b class="hap">${S.happy}</b></div>
+    <div class="stat"><small>개념 퀴즈</small><b>⭐ ${S.stars}</b></div>
+    <div class="spacer"></div>
+    <div>${st} ${S.exchange&&!S.unified?`<span class="chip ex">교류 ${S.exchange}단계</span>`:''}</div>
+  </div>
+  <div class="years">${yrs}</div>
+  <div style="text-align:right;margin:-8px 0 8px"><button class="linkbtn" onclick="showConcepts()">핵심 개념 보기</button><button class="linkbtn" onclick="showRules()">규칙</button></div>`;
+}
+
+/* ===== 1단계: 사건 카드 ===== */
+function nextYear(){
+  S.year++; S.ledger=[]; S.answered=false; S.picked=null;
+  if(S.unified){ S.ev = S.uniDeck.length?S.uniDeck.pop():(S.uniDeck=shuffle(UNI_EVENTS)).pop(); S.evType='uni'; }
+  else { S.ev = S.divDeck.length?S.divDeck.pop():(S.divDeck=shuffle(DIV_EVENTS)).pop(); S.evType='div'; }
+  renderEvent();
+}
+function renderEvent(){
+  const ev=S.ev, isDiv=S.evType==='div';
+  const opts = isDiv ? PROBLEMS.map((p,i)=>({k:i,l:`${'①②③④'[i]} ${p}`}))
+                     : [{k:'cost',l:'통일비용'},{k:'benefit',l:'통일편익'}];
+  const fb = S.answered ? (()=>{
+      const ok = S.picked===ev.a;
+      const fx = ev.fx.b!==undefined ? `국가 예산 ${sign(ev.fx.b)}` : `행복 지수 ${sign(ev.fx.h)}`;
+      return `<div class="feedback ${ok?'ok':'no'}"><b class="jua">${ok?'정답! ⭐ +1':'아쉬워요'}</b><br>${ev.e}<br>
+        <span class="muted">사건 영향: ${ev.fxText} → ${fx}</span></div>
+        <button class="big mt" onclick="${S.unified?'unifiedYear()':'renderDecision()'}">${S.unified?'올해 결산 보기':'올해 결정하기'}</button>`;
+    })() : '';
+  app().innerHTML = topBar() + `
+  <div class="card">
+    <div class="event">
+      ${S.year===6?'<div class="feedback ok" style="margin:0 0 12px"><b class="jua">🔄 역할 바꾸기</b> — 이제부터 기록하던 사람이 태블릿을 누르고, 누르던 사람이 기록합니다.</div>':''}<div class="tag">📰 ${S.year}년째 사건 카드</div>
+      <div class="txt">${ev.t}</div>
+    </div>
+    <h3>${isDiv?'이 사건은 분단의 어떤 문제점일까요?':'이것은 통일비용일까요, 통일편익일까요?'}</h3>
+    <div class="grid ${isDiv?'g2':'g2'}">
+      ${opts.map(o=>{
+        let cls='';
+        if(S.answered){ if(o.k===ev.a) cls='right'; else if(o.k===S.picked) cls='wrong'; }
+        return `<button class="opt ${cls}" ${S.answered?'disabled style="opacity:1"':''} onclick='answer(${JSON.stringify(o.k)})'>${o.l}</button>`;
+      }).join('')}
+    </div>
+    ${fb}
+  </div>`;
+}
+function answer(k){
+  if(S.answered) return;
+  S.answered=true; S.picked=k; S.quizzes++;
+  if(k===S.ev.a) S.stars++;
+  const fx=S.ev.fx;
+  if(fx.b!==undefined){S.budget+=fx.b; S.tot.ev+=fx.b; S.ledger.push({l:`사건: ${S.ev.fxText}`, b:fx.b});}
+  if(fx.h!==undefined){S.happy=clampH(S.happy+fx.h); S.ledger.push({l:`사건: ${S.ev.fxText}`, h:fx.h});}
+  renderEvent();
+}
+
+/* ===== 2단계: 결정 (분단 상태) ===== */
+function renderDecision(){
+  const c=uniCostNow();
+  const exFull = S.exchange>=R.exMax;
+  app().innerHTML = topBar() + `
+  <div class="card">
+    <h2>${S.year}년째 위원회 결정</h2>
+    <p class="muted">짝과 의논한 뒤 하나를 고르세요.</p>
+    <div class="grid g3">
+      <button class="choice keep" onclick="decide('keep')">
+        <h3>분단 유지</h3>
+        <div class="eff">지금 상태를 그대로 둡니다.<br>분단비용 −${R.divCost}<br>행복 −3</div>
+      </button>
+      <button class="choice ex" onclick="decide('ex')">
+        <h3>교류·협력</h3>
+        <div class="eff">스포츠·문화 교류, 이산가족 상봉 등을 추진합니다.<br>분단비용 −${R.divCost}, 교류비용 −${R.exCost}<br>행복 −1<br>${exFull?'교류 단계 최대 (통일비용 추가 할인 없음)':`통일비용 −${R.exDiscount} 할인 (현재 ${S.exchange}단계)`}</div>
+      </button>
+      <button class="choice uni" onclick="confirmUnify()">
+        <h3>통일 선언</h3>
+        <div class="eff">올해 통일비용 <b>−${c}</b><br>행복 +5<br>다음 해부터 통일편익 +${R.benefit}/년</div>
+      </button>
+    </div>
+  </div>`;
+}
+function confirmUnify(){
+  const c=uniCostNow();
+  $('#modal').innerHTML = `<div class="modal"><div class="card center">
+    <h2>정말 통일을 선언할까요?</h2>
+    <p>올해 통일비용 <b class="neg">−${c}</b>이 한꺼번에 나갑니다.<br>현재 예산 ${S.budget} → <b>${S.budget-c}</b></p>
+    <p class="muted">통일 선언은 되돌릴 수 없습니다.</p>
+    <div class="grid g2 mt"><button class="ghost big" onclick="closeModal()">다시 의논하기</button>
+    <button class="big" style="background:var(--uni)" onclick="closeModal();decide('uni')">통일 선언</button></div>
+  </div></div>`;
+}
+function decide(k){
+  if(k==='keep'){
+    S.budget-=R.divCost; S.tot.div+=R.divCost; S.happy=clampH(S.happy-3);
+    S.ledger.push({l:'분단비용 (국방비·외교비 등)', b:-R.divCost},{l:'분단의 고통 (이산가족, 전쟁 공포)', h:-3});
+    S.decision='분단 유지';
+  }else if(k==='ex'){
+    S.budget-=R.divCost+R.exCost; S.tot.div+=R.divCost; S.tot.ex+=R.exCost; S.happy=clampH(S.happy-1);
+    if(S.exchange<R.exMax) S.exchange++;
+    S.ledger.push({l:'분단비용 (국방비·외교비 등)', b:-R.divCost},{l:'교류·협력 비용', b:-R.exCost},{l:'분단의 고통 (교류로 조금 줄어듦)', h:-1});
+    S.decision='교류·협력';
+  }else{
+    const c=uniCostNow();
+    S.budget-=c; S.tot.uni+=c; S.happy=clampH(S.happy+5);
+    S.unified=true; S.uniYear=S.year;
+    S.ledger.push({l:`통일비용 (화폐 통합, 생산 시설 등)${S.exchange?` · 교류 ${S.exchange}단계 할인`:''}`, b:-c},{l:'통일 선언', h:+5});
+    S.decision='통일 선언';
+  }
+  endYear();
+}
+/* ===== 통일 이후 해 ===== */
+function unifiedYear(){
+  const since=S.year-S.uniYear;
+  S.budget+=R.benefit; S.tot.ben+=R.benefit;
+  S.ledger.push({l:'통일편익 (교역 증가, 관광 확대 등)', b:+R.benefit});
+  if(since<=R.earlyYears){
+    S.budget-=R.earlyCost; S.tot.uni+=R.earlyCost;
+    S.ledger.push({l:`초기 통일비용 (실업 지원 등) · 통일 ${since}년차`, b:-R.earlyCost});
+  }
+  S.happy=clampH(S.happy+4); S.ledger.push({l:'통일편익 (인권 보장, 자유로운 왕래)', h:+4});
+  S.decision='통일 한국 운영';
+  endYear();
+}
+function endYear(){
+  S.hist.push({y:S.year,b:S.budget,h:S.happy,u:S.unified});
+  renderSettle();
+}
+
+/* ===== 3단계: 결산 ===== */
+function renderSettle(){
+  const bSum=S.ledger.reduce((a,x)=>a+(x.b||0),0), hSum=S.ledger.reduce((a,x)=>a+(x.h||0),0);
+  const last = S.year>=R.years;
+  app().innerHTML = topBar() + `
+  <div class="card">
+    <h2>${S.year}년째 결산 <span class="chip ${S.unified?'uni':'div'}">${S.decision}</span></h2>
+    <table>
+      ${S.ledger.map(x=>`<tr><td>${x.l}</td><td class="n ${x.b!==undefined?(x.b<0?'neg':'pos'):'hap'}">${x.b!==undefined?'예산 '+sign(x.b):'행복 '+sign(x.h)}</td></tr>`).join('')}
+      <tr class="sum"><td>올해 합계</td><td class="n">예산 <span class="${bSum<0?'neg':'pos'}">${sign(bSum)}</span> · 행복 <span class="hap">${sign(hSum)}</span></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>국가 예산 변화</h3>
+    ${chartSVG(false)}
+  </div>
+  <button class="big" onclick="${last?'renderResult()':'nextYear()'}">${last?'회의 결과 보기':`${S.year+1}년째로`}</button>`;
+}
+
+/* ===== 그래프 ===== */
+function projection(){
+  const p=[{y:R.years,b:S.budget}]; let b=S.budget;
+  for(let t=R.years+1;t<=20;t++){
+    if(S.unified){ const since=t-S.uniYear; b+=R.benefit-(since<=R.earlyYears?R.earlyCost:0); }
+    else b-=R.divCost;
+    p.push({y:t,b});
+  }
+  return p;
+}
+function chartSVG(full){
+  const W=640,H=280,pl=44,pr=14,pt=14,pb=32;
+  const maxY = full?20:R.years;
+  const base = Array.from({length:maxY+1},(_,t)=>({y:t,b:R.startBudget-R.divCost*t}));
+  const proj = full?projection():[];
+  const all=[...S.hist.map(d=>d.b),...base.map(d=>d.b),...proj.map(d=>d.b),0];
+  let lo=Math.min(...all), hi=Math.max(...all);
+  const st=(Math.max(...all)-Math.min(...all))>200?50:20; lo=Math.floor((lo-10)/st)*st; hi=Math.ceil((hi+10)/st)*st;
+  const X=y=>pl+(W-pl-pr)*y/maxY, Y=v=>pt+(H-pt-pb)*(hi-v)/(hi-lo);
+  let g='';
+  for(let v=lo;v<=hi;v+=st){ g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#999':'#e8e2d6'}" stroke-width="${v===0?1.5:1}"/><text x="${pl-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#888">${v}</text>`; }
+  for(let t=0;t<=maxY;t+=(maxY>10?2:1)){ g+=`<text x="${X(t)}" y="${H-10}" font-size="11" text-anchor="middle" fill="#888">${t}년</text>`; }
+  if(full) g+=`<rect x="${X(R.years)}" y="${pt}" width="${X(20)-X(R.years)}" height="${H-pt-pb}" fill="#f7f4ee"/><text x="${(X(R.years)+X(20))/2}" y="${pt+14}" font-size="12" text-anchor="middle" fill="#999">회의 이후 예상</text>`;
+  const path=(pts)=>pts.map((d,i)=>`${i?'L':'M'}${X(d.y).toFixed(1)},${Y(d.b).toFixed(1)}`).join(' ');
+  g+=`<path d="${path(base)}" fill="none" stroke="#aaa" stroke-width="2" stroke-dasharray="5 5"/>`;
+  if(full) g+=`<path d="${path(proj)}" fill="none" stroke="${S.unified?'var(--uni)':'var(--div)'}" stroke-width="3" stroke-dasharray="7 5"/>`;
+  for(let i=1;i<S.hist.length;i++){
+    const a=S.hist[i-1], b=S.hist[i];
+    g+=`<line x1="${X(a.y)}" y1="${Y(a.b)}" x2="${X(b.y)}" y2="${Y(b.b)}" stroke="${b.u?'var(--uni)':'var(--div)'}" stroke-width="4" stroke-linecap="round"/>`;
+  }
+  S.hist.forEach(d=>{ g+=`<circle cx="${X(d.y)}" cy="${Y(d.b)}" r="4.5" fill="#fff" stroke="${d.u?'var(--uni)':'var(--div)'}" stroke-width="2.5"/>`; });
+  if(S.uniYear){ g+=`<line x1="${X(S.uniYear)}" x2="${X(S.uniYear)}" y1="${pt}" y2="${H-pb}" stroke="var(--uni)" stroke-dasharray="3 3"/><text x="${X(S.uniYear)+4}" y="${H-pb-6}" font-size="12" fill="var(--uni)">통일 선언</text>`; }
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}</svg>
+  <div class="legend"><span><i style="background:var(--div)"></i>분단 상태</span><span><i style="background:var(--uni)"></i>통일 이후</span><span><i style="background:repeating-linear-gradient(90deg,#aaa 0 5px,transparent 5px 10px)"></i>끝까지 분단했다면 (사건 제외)</span>${full?`<span><i style="background:repeating-linear-gradient(90deg,${S.unified?'#2a8c82':'#d9534f'} 0 7px,transparent 7px 12px)"></i>지금 상태가 이어진다면</span>`:''}</div>`;
+}
+
+/* ===== 결과 ===== */
+function renderResult(){
+  const p=projection(), y20=p[p.length-1].b;
+  const baseline10=R.startBudget-R.divCost*R.years, baseline20=R.startBudget-R.divCost*20;
+  const summary = S.unified
+    ? `${S.uniYear}년째에 통일을 선언했습니다. 통일 선언 전 교류·협력은 ${S.exchange}단계였습니다.`
+    : `10년 동안 통일을 선언하지 않았습니다. 교류·협력은 ${S.exchange}단계까지 진행했습니다.`;
+  app().innerHTML = `
+  <div class="card center">
+    <div class="muted jua">한반도 위원회</div>
+    <h1>10년 회의 결과</h1>
+    <p>${summary}</p>
+    <div class="grid g4 mt">
+      <div class="stat"><small>국가 예산 (10년)</small><b class="${S.budget<0?'neg':''}">${S.budget}</b></div>
+      <div class="stat"><small>행복 지수</small><b class="hap">${S.happy}</b></div>
+      <div class="stat"><small>개념 퀴즈</small><b>⭐ ${S.stars}/${S.quizzes}</b></div>
+      <div class="stat"><small>20년째 예상 예산</small><b class="${y20<0?'neg':''}">${y20}</b></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>국가 예산 변화와 10년 이후 예상</h3>
+    ${chartSVG(true)}
+    <p class="muted mt">회색 점선(끝까지 분단했다면): 10년째 ${baseline10}, 20년째 ${baseline20}</p>
+  </div>
+  <div class="card">
+    <h3>10년 동안 쓰고 얻은 것</h3>
+    <table>
+      <tr><td>분단비용 합계</td><td class="n neg">${S.tot.div?"−"+S.tot.div:0}</td></tr>
+      <tr><td>교류·협력 비용 합계</td><td class="n neg">${S.tot.ex?"−"+S.tot.ex:0}</td></tr>
+      <tr><td>통일비용 합계</td><td class="n neg">${S.tot.uni?"−"+S.tot.uni:0}</td></tr>
+      <tr><td>통일편익 합계</td><td class="n pos">+${S.tot.ben}</td></tr>
+      <tr><td>사건 카드 영향 (예산)</td><td class="n ${S.tot.ev<0?'neg':'pos'}">${sign(S.tot.ev)}</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>핵심 개념 정리</h3>
+    ${conceptHTML()}
+  </div>
+  ${thinkCard()}
+  <div class="grid g2">
+    <button class="ghost big" onclick="const r=S.room;S=newState();S.room=r;nextYear()">다시 하기</button>
+    <button class="big" onclick="renderStart()">처음 화면으로</button>
+  </div>`;
+  window.scrollTo(0,0);
+}
+
+
+/* ===== 생각 정리 (결과 화면) ===== */
+const Q = {
+  1:'우리는 언제 통일을 선언했나요(또는 하지 않았나요)? 그렇게 결정한 이유는 무엇인가요?',
+  2:'통일을 선언한 해에는 예산이 크게 줄었지만, 시간이 지나면서 그래프가 올라갔습니다. 빈칸을 채워 보세요.',
+  3:'돈으로 계산할 수 없는 비용과 편익을 하나씩 써 보세요.',
+  4:'통일 미래 준비 위원으로서, 통일 한국은 어떤 나라가 되어야 한다고 생각하나요? (교과서 166쪽)'
+};
+const inp = (id, ph, w) => `<input id="${id}" maxlength="${w?20:150}" placeholder="${ph}" class="${w?'blank':'line'}" autocomplete="off">`;
+function thinkCard(){
+  const canPost = shareState === 'ready' && S.room;
+  return `<div class="card" id="think">
+    <h3>생각 정리</h3>
+    ${canPost ? '<p class="muted">짝과 의논해서 쓰고 올리면, 우리 반 친구들과 함께 볼 수 있습니다. <b>이름(내 이름, 친구 이름)은 쓰지 마세요.</b></p>' : '<p class="muted">짝과 의논해 활동지에 적어 보세요.</p>'}
+    <div class="q">1. ${Q[1]}</div>
+    ${canPost ? `<textarea id="a1" maxlength="200" rows="2" placeholder="이유를 써 보세요"></textarea>` : ''}
+    <div class="q">2. ${Q[2]}</div>
+    ${canPost ? `<p class="fill">통일비용은 통일 과정과 통일 직후에 ${inp('a2a','',1)}으로 들지만, 통일편익은 통일 이후 ${inp('a2b','',1)}으로 발생한다. 분단비용은 분단이 ${inp('a2c','',1)}되는 동안 계속 든다.</p>` : ''}
+    <div class="q">3. ${Q[3]}</div>
+    ${canPost ? `<p class="fill">분단비용 → ${inp('a3a','예) 이산가족의 고통')}</p><p class="fill">통일편익 → ${inp('a3b','예) 인권 문제 해결')}</p>` : ''}
+    <div class="q">4. ${Q[4]}</div>
+    ${canPost ? `<p class="fill">통일 한국은 ${inp('a4','')} 나라가 되어야 한다.</p><textarea id="a4why" maxlength="200" rows="2" placeholder="왜냐하면…"></textarea>` : ''}
+    ${canPost ? `<p id="postMsg" class="muted mt"></p><button class="big" id="postBtn" style="background:var(--uni)" onclick="postResult()">우리 결과 올리기 (${esc(roomName(S.room))})</button>` : ''}
+  </div>`;
+}
+async function postResult(){
+  const v = id => ($('#'+id).value || '').trim();
+  const msg = $('#postMsg');
+  if (!v('a1') || !v('a4')) { msg.textContent = '1번과 4번은 꼭 써 주세요.'; return; }
+  const p = projection();
+  const data = {
+    uniYear: S.unified ? S.uniYear : 0, exchange: S.exchange,
+    b10: S.budget, b20: p[p.length-1].b, happy: S.happy, stars: S.stars,
+    a1: v('a1'), a2a: v('a2a'), a2b: v('a2b'), a2c: v('a2c'),
+    a3a: v('a3a'), a3b: v('a3b'), a4: v('a4'), a4why: v('a4why')
+  };
+  const btn = $('#postBtn'); btn.disabled = true; msg.textContent = '올리는 중…';
+  try {
+    await Share.post(S.room, data);
+    $('#think').querySelectorAll('input,textarea').forEach(e => e.disabled = true);
+    msg.textContent = '';
+    btn.outerHTML = `<p class="feedback ok"><b class="jua">올렸습니다.</b> 모두의 회의실에서 우리 반 결과를 함께 볼 수 있습니다.</p>
+      <button class="big mt" onclick="openBoard('${S.room}')">모두의 회의실 보기</button>`;
+  } catch (e) {
+    console.error(e); btn.disabled = false;
+    msg.textContent = '올리지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.';
+  }
+}
+
+/* ===== 모두의 회의실 ===== */
+let boardRoom = null, boardUnsub = null, boardPosts = [], boardErr = false;
+function openBoard(room){
+  closeBoard(); boardRoom = room; boardPosts = []; boardErr = false;
+  renderBoard();
+  boardUnsub = Share.subscribe(room, posts => { boardPosts = posts; renderBoard(); },
+    e => { console.error(e); boardErr = true; renderBoard(); });
+  window.scrollTo(0,0);
+}
+function closeBoard(){ if (boardUnsub) { boardUnsub(); boardUnsub = null; } }
+function leaveBoard(){ closeBoard(); if (S && S.year >= R.years && S.room) renderResult(); else renderStart(); }
+window.onAuthChange = () => { if (boardUnsub) renderBoard(); };
+
+function boardChart(posts){
+  const W = 640, H = 260, pl = 46, pr = 16, pt = 16, pb = 40;
+  const ys = posts.map(p => p.b20);
+  let lo = Math.min(-80, ...ys), hi = Math.max(320, ...ys);
+  lo = Math.floor(lo/50)*50; hi = Math.ceil(hi/50)*50;
+  const X = x => pl + (W-pl-pr) * (x - 0.5) / 11, Y = v => pt + (H-pt-pb) * (hi - v) / (hi - lo);
+  let g = '';
+  for (let v = lo; v <= hi; v += 50) g += `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#999':'#e8e2d6'}"/><text x="${pl-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#888">${v}</text>`;
+  for (let x = 1; x <= 11; x++) g += `<text x="${X(x)}" y="${H-pb+16}" font-size="11" text-anchor="middle" fill="#888">${x===11?'선언 안 함':x+'년'}</text>`;
+  g += `<text x="${(pl+W-pr)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#666">통일을 선언한 해</text>`;
+  const seen = {};
+  posts.forEach(p => {
+    const x = p.uniYear || 11; const k = x + ':' + p.b20; seen[k] = (seen[k]||0) + 1;
+    const dx = (seen[k]-1) * 7;
+    g += `<circle cx="${X(x)+dx}" cy="${Y(p.b20)}" r="7" fill="${p.uniYear?'var(--uni)':'var(--div)'}" fill-opacity=".8" stroke="#fff" stroke-width="2"/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}</svg>
+    <p class="muted" style="font-size:.9rem">점 하나 = 한 짝. 세로는 20년째 예상 예산입니다. 끝까지 분단했다면 20년째 예산은 −60입니다.</p>`;
+}
+function postCard(p, i, teacher){
+  const head = p.uniYear ? `<span class="chip uni">${esc(p.uniYear)}년째 통일 선언</span>` : `<span class="chip div">통일 선언 안 함</span>`;
+  const blank = t => `<b class="ans">${esc(t) || '&nbsp;&nbsp;&nbsp;&nbsp;'}</b>`;
+  return `<div class="post">
+    <div class="post-top"><span class="jua">#${i+1}</span> ${head}
+      <span class="muted" style="font-size:.9rem">10년째 ${esc(p.b10)} · 20년째 ${esc(p.b20)} · ⭐${esc(p.stars)}</span>
+      ${teacher ? `<button class="del" onclick="askDelete('${esc(p.id)}')">삭제</button>` : ''}</div>
+    <p><span class="qn">1</span>${esc(p.a1)}</p>
+    <p><span class="qn">2</span>통일비용은 ${blank(p.a2a)}, 통일편익은 ${blank(p.a2b)}, 분단비용은 분단이 ${blank(p.a2c)}되는 동안</p>
+    <p><span class="qn">3</span>분단비용: ${esc(p.a3a) || '—'} / 통일편익: ${esc(p.a3b) || '—'}</p>
+    <p><span class="qn">4</span>통일 한국은 <b class="ans">${esc(p.a4)}</b> 나라${p.a4why ? ` — ${esc(p.a4why)}` : ''}</p>
+  </div>`;
+}
+function renderBoard(){
+  const teacher = Share && Share.isTeacher();
+  const posts = boardPosts;
+  const uni = posts.filter(p => p.uniYear).length;
+  app().innerHTML = `
+  <div class="top">
+    <h2 style="margin:0">모두의 회의실 · ${esc(roomName(boardRoom))}</h2>
+    <div class="spacer"></div>
+    <button class="ghost" onclick="leaveBoard()">돌아가기</button>
+  </div>
+  <div class="grid g4" style="margin-bottom:14px">${CLASSES.map(c=>`<button class="team-btn ${boardRoom===c.id?'on':''}" style="padding:10px 0;font-size:1.1rem" onclick="openBoard('${c.id}')">${esc(c.name)}</button>`).join('')}</div>
+  ${boardErr ? '<div class="card"><p>결과를 불러오지 못했습니다. 인터넷 연결이나 Firebase 설정을 확인해 주세요.</p></div>' : ''}
+  <div class="card">
+    <h3>통일 선언 시기와 20년째 예산</h3>
+    <p class="muted">올린 짝 ${posts.length} · 통일을 선언한 짝 ${uni} · 선언하지 않은 짝 ${posts.length-uni}</p>
+    ${posts.length ? boardChart(posts) : '<p class="muted">아직 올라온 결과가 없습니다.</p>'}
+  </div>
+  <div class="posts">${posts.map((p,i)=>postCard(p,i,teacher)).join('')}</div>
+  <div class="center mt">
+    ${teacher ? `<button class="ghost" onclick="askClear()">이 반 결과 모두 지우기</button> <button class="linkbtn" onclick="Share.logout()">교사 로그아웃</button>`
+              : `<button class="linkbtn" style="font-size:.85rem;color:#999" onclick="teacherLogin()">교사 로그인</button>`}
+  </div>`;
+}
+async function teacherLogin(){
+  try { await Share.login(); } catch(e){ console.error(e); }
+  if (!Share.isTeacher()) {
+    $('#modal').innerHTML = `<div class="modal"><div class="card center"><p>교사 계정으로 로그인되지 않았습니다.</p><button class="big" onclick="Share.logout();closeModal()">닫기</button></div></div>`;
+  }
+}
+function askDelete(id){
+  $('#modal').innerHTML = `<div class="modal"><div class="card center"><h3>이 결과를 지울까요?</h3>
+    <div class="grid g2 mt"><button class="ghost big" onclick="closeModal()">취소</button>
+    <button class="big" style="background:var(--div)" onclick="closeModal();Share.remove(boardRoom,'${esc(id)}').catch(e=>console.error(e))">지우기</button></div></div></div>`;
+}
+function askClear(){
+  $('#modal').innerHTML = `<div class="modal"><div class="card center"><h3>${esc(roomName(boardRoom))} 결과 ${boardPosts.length}개를 모두 지울까요?</h3>
+    <p class="muted">지운 결과는 되돌릴 수 없습니다.</p>
+    <div class="grid g2 mt"><button class="ghost big" onclick="closeModal()">취소</button>
+    <button class="big" style="background:var(--div)" onclick="closeModal();clearRoom()">모두 지우기</button></div></div></div>`;
+}
+async function clearRoom(){
+  for (const p of boardPosts.slice()) { try { await Share.remove(boardRoom, p.id); } catch(e){ console.error(e); break; } }
+}
+
+/* 화면 전환 시 맨 위로 */
+['renderDecision','renderSettle'].forEach(n=>{const f=window[n];window[n]=function(){f.apply(this,arguments);window.scrollTo(0,0);};});
+const _ne=nextYear; window.nextYear=function(){_ne();window.scrollTo(0,0);};
+renderStart();
+initShare().then(() => { if (!S) renderStart(); });
+</script>
+</body>
+</html>
